@@ -3,11 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Discovery Project: Homemade Wii Remote | Jake Jester</title>
+  <title>Discovery Project: Motion-Controlled Robot Arm | Jake Jester</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <style>
+    .facts { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:0 0 8px; }
+    .fact { background:#fff; border:1px solid var(--line); border-top:4px solid var(--gold); border-radius:12px; padding:12px 14px; }
+    .fact b { display:block; font-family:"Space Grotesk",sans-serif; color:var(--navy); font-size:1.05rem; }
+    .fact span { font-size:.82rem; color:var(--muted); }
+    .flow { display:grid; grid-template-columns:1fr auto 1fr auto 1fr auto 1fr; align-items:stretch; gap:8px; margin:1.6rem 0 .4rem; }
+    .flow .box { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; font-size:.86rem; }
+    .flow .box h4 { margin:0 0 .3rem; font-family:"Space Grotesk",sans-serif; color:var(--navy); font-size:.95rem; }
+    .flow .box.core { background:var(--navy); color:#dfe5ef; border-color:var(--navy); }
+    .flow .box.core h4 { color:var(--gold-bright); }
+    .flow .box ul { margin:0; padding-left:1rem; }
+    .flow .arrow { align-self:center; color:var(--gold); font-weight:700; font-size:1.3rem; text-align:center; }
+    .flow .arrow small { display:block; font-size:.68rem; color:var(--muted); font-weight:600; }
+    .fix { border-left:3px solid var(--gold); padding:2px 0 2px 16px; margin:0 0 1.1rem; }
+    .fix p { margin:.2rem 0 0; }
+    .skills { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:1rem; }
+    .skill { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+    .skill h3 { font-size:1rem; margin:0 0 .25rem; }
+    .skill p { margin:0; font-size:.92rem; }
+    .status.done { background:#e8f3ec; border-color:#b7d9c2; color:#1f5133; }
+    @media (max-width:760px){
+      .facts, .skills { grid-template-columns:1fr 1fr; }
+      .flow { grid-template-columns:1fr; }
+      .flow .arrow { transform:rotate(90deg); }
+      .flow .arrow small { transform:rotate(-90deg); }
+    }
+  </style>
 </head>
 <body>
 
@@ -28,37 +55,99 @@
 <header class="proj-hero">
   <div class="wrap">
     <p class="eyebrow">Discovery Project Feature &middot; ECE 1100 &middot; Fall 2026</p>
-    <h1>Building My Own Wii Remote</h1>
-    <p>Designing and building a working, homemade Wii Remote, from the circuit to the physical controller, that connects to a computer and plays games through the Dolphin emulator.</p>
+    <h1>Motion-Controlled Robot Arm</h1>
+    <p>A homemade, Wii-style remote that reads how you tilt it and drives a 3D-printed robot arm in real time, built with an ESP32, an Arduino, a linear accelerometer, a joystick, and servo motors.</p>
   </div>
 </header>
 
 <section>
   <div class="wrap article">
-    <div class="status"><strong>Project in progress.</strong> This feature will be updated with final results, photos, and a demo video before the Discovery Project Showcase.</div>
+    <div class="status done"><strong>Status: working prototype.</strong> Tilting the remote moves the arm's first joint, the joystick moves the second joint, and a button opens and closes the grabber.</div>
+
+    <div class="facts">
+      <div class="fact"><b>ESP32</b><span>Main processor in the remote</span></div>
+      <div class="fact"><b>Arduino Uno</b><span>Drives the arm's servos</span></div>
+      <div class="fact"><b>3 servos</b><span>Two joints + grabber</span></div>
+      <div class="fact"><b>C++</b><span>Firmware on both boards</span></div>
+    </div>
 
     <h2>The Problem</h2>
-    <p>The Nintendo Wii Remote was one of the most creative controllers ever made. Packed inside a small plastic shell are buttons, motion sensing, wireless communication, a speaker, and a rumble motor, all running on batteries. When it came time to pick a Discovery Project, I wanted to answer a simple question: <em>could I build one myself?</em></p>
-    <p>The goal of this project is to design and build my own Wii Remote, including both the electronics and the physical controller, that can connect to my computer and work with Dolphin, the open-source Wii emulator. I chose to connect to a PC instead of a real Wii console so I could focus on the hardware and firmware rather than reverse-engineering Nintendo's proprietary pairing. Building it forces me to learn the skills I care about most as an electrical engineer: microcontroller programming, reading sensor data, wireless communication, circuit design, and turning a breadboard prototype into a real device someone can hold.</p>
+    <p>I've always loved the Nintendo Wii. What made it special for my generation wasn't just the games. Almost everyone had one, and it got you up and moving. You were jumping around in real space, controlling things on screen in real time, right next to your best friend. Nothing today feels quite the same, not even the Switch. My long-term dream is to bring that feeling back and revamp the Wii.</p>
+    <p>So my starting idea was simple: <em>build my own remote that can control things the way a Wii remote does.</em> I took apart how the original works and found it's surprisingly simple. It's mostly buttons plus two sensors: an <strong>infrared camera</strong> that tracks where you're pointing (the on-screen cursor) and a <strong>linear accelerometer</strong> that senses how the remote is tilted and moved.</p>
 
     <figure class="photo" style="margin:1.6rem 0">
       <img src="images/wii-remote-pcb.jpg" alt="The circuit board inside an original Nintendo Wii Remote">
-      <figcaption style="padding:0 14px 12px">Inside an original Wii Remote: a single long board with the main chip, buttons, battery contacts, and rumble motor. (Reference image from the web, not my photo.)</figcaption>
+      <figcaption style="padding:0 14px 12px">Inside an original Wii Remote, where my research started. (Reference image from the web, not my photo.)</figcaption>
     </figure>
 
+    <h3>From game controller to robot arm</h3>
+    <p>An accelerometer breakout board was easy to find online, but the infrared sensor wasn't. I tried salvaging the IR camera from an old Wii remote, but removing it cleanly was hard and it never worked for me. I also realized I didn't just want to play Wii games with my remote, because I can already do that. I wanted to do something original, and something <strong>tangible</strong> I could actually see move. The first idea that popped into my head was a robot arm, and that became my final project: <strong>a motion-sensing remote that controls a physical robotic arm.</strong></p>
+
     <h2>The Process</h2>
-    <p><strong>Step 1: Learn the basics on Arduino.</strong> I started with an Arduino Uno and my Elegoo starter kit, and practiced in Tinkercad before touching real hardware. I built small circuits to read buttons and potentiometers and drive LEDs with PWM, which taught me how inputs and outputs map onto a microcontroller's pins.</p>
-    <p><strong>Step 2: Move to the ESP32.</strong> The Uno doesn't have built-in wireless, so the real build uses an ESP32, which has Wi-Fi and Bluetooth on the chip. I've been prototyping on a breadboard with the ESP32, wiring up push buttons, a small display, and a buzzer to get comfortable with its pins and with programming it in C++.</p>
-    <p><strong>Step 3: Learn PCB design.</strong> A breadboard full of jumper wires won't fit in a controller, so I'm teaching myself PCB design by studying a board a friend designed and had manufactured. My goal is to lay out a custom board for the remote that fits inside a handheld shell.</p>
-    <p><strong>Next steps:</strong> add motion sensing, get the ESP32 talking to my computer wirelessly so Dolphin recognizes it as a controller, and design a 3D-printed housing in Fusion 360.</p>
+    <p><strong>Step 1: Teach myself electronics, one sensor at a time.</strong> Going in, I had almost no hands-on experience. I'd taken circuit analysis, but I had never actually built circuits myself. I bought an Arduino kit with a wide range of sensors and worked through an entire YouTube series covering every sensor in it. By the end I was comfortable wiring parts on a breadboard and writing code in the Arduino IDE, which is basically C++.</p>
+
+    <p><strong>Step 2: Define the inputs and outputs.</strong> Before building anything, I mapped out what data I needed and what I'd do with it.</p>
+    <div class="flow" aria-label="System diagram: inputs to ESP32 to Arduino to servos">
+      <div class="box"><h4>Inputs (remote)</h4><ul><li>Linear accelerometer (1 axis)</li><li>Joystick</li><li>Button</li></ul></div>
+      <div class="arrow">&rarr;<small>analog / digital</small></div>
+      <div class="box core"><h4>ESP32</h4>Reads the sensors, filters the data, and converts it into servo angles</div>
+      <div class="arrow">&rarr;<small>serial (UART)</small></div>
+      <div class="box core"><h4>Arduino Uno</h4>Receives the angles and generates the servo control signals</div>
+      <div class="arrow">&rarr;<small>PWM</small></div>
+      <div class="box"><h4>Outputs (arm)</h4><ul><li>Joint 1: follows tilt</li><li>Joint 2: joystick</li><li>Grabber: button toggle</li></ul></div>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted);margin-top:0">How data flows through my system.</p>
+    <p>I used only one axis of the accelerometer, because adding more axes made controlling the arm a lot more complicated. Tilting the remote sets the angle of the first joint, pushing the joystick moves the second joint (and it holds its position when you let go), and pressing the button opens or closes the grabber.</p>
+
+    <p><strong>Step 3: Print and assemble the arm.</strong> I found a robot arm model on Bambu Lab's model library that looked really cool. It has two bending joints driven by 180&deg; servos, a 360&deg; servo in the base so it can look all the way around, and a fourth servo for the grabber. I 3D printed and assembled it, and soldered the connections the build needed.</p>
+
+    <p><strong>Step 4: Wire and program both boards.</strong> The inputs connect to an ESP32, which is the main processor (basically a more powerful Arduino). The ESP32 sends the servo angles over a serial connection to a separate Arduino board that controls all the servos in the arm. I wrote and uploaded the code to both boards, and on the first full test the arm moved with the remote.</p>
 
     <figure class="photo" style="margin:1.6rem 0">
       <img src="images/esp32-and-pcb.jpg" alt="ESP32 breadboard prototype with push buttons and a display beside a manufactured green PCB">
-      <figcaption style="padding:0 14px 12px">My workbench: the ESP32 breadboard prototype I use to practice (right) and the PCB I'm studying to learn board design (left). Photo by me.</figcaption>
+      <figcaption style="padding:0 14px 12px">My ESP32 breadboard setup, where I practiced before the final build. Photo by me.</figcaption>
     </figure>
 
-    <h2>The Outcome</h2>
-    <p>Coming soon. I'll share the finished remote, what worked, what didn't, and what I learned before the Discovery Project Showcase.</p>
+    <h2>Successes and Failures</h2>
+    <div class="fix">
+      <h3>Success: it worked on the first full assembly</h3>
+      <p>Because I had learned each sensor and part individually first, putting the whole system together went smoothly. Once both programs were uploaded, tilting the remote moved the arm.</p>
+    </div>
+    <div class="fix">
+      <h3>Roadblock: no infrared sensor</h3>
+      <p>I couldn't source or salvage a working IR camera, so I couldn't copy the Wii's pointing feature. Instead I changed direction toward controlling something physical, which ended up being the more original project.</p>
+    </div>
+    <div class="fix">
+      <h3>Roadblock: the base wouldn't print</h3>
+      <p>I wasn't able to get the base printed, so the 360&deg; rotation servo isn't in this version. The arm currently uses its two joints and the grabber.</p>
+    </div>
+    <div class="fix">
+      <h3>Roadblock: a very twitchy arm</h3>
+      <p>At first the servos jittered even when I wasn't touching the controls. The accelerometer was sending readings extremely fast and picking up tiny fractions of a degree of movement, so the arm was constantly chasing noise. I fixed most of it in code: I smoothed the incoming data so the arm responds to the overall motion instead of every tiny reading, and ignored very small changes so only real movements move the arm. That made a huge difference.</p>
+      <p>There's still a little twitch left. My research points to the servos' PWM control and their power supply. Their current draw creates small voltage dips and noise. The fix I've found is adding capacitors at the servos to smooth out the supply voltage.</p>
+    </div>
+
+    <h2>ECE Skills Gained</h2>
+    <div class="skills">
+      <div class="skill"><h3>Sensors &amp; circuits</h3><p>How a wide range of sensors work, how to wire them, and how to read their analog and digital signals on a microcontroller.</p></div>
+      <div class="skill"><h3>Embedded C++</h3><p>Programming the ESP32 and Arduino: reading inputs, mapping sensor values to servo angles, and filtering noisy data.</p></div>
+      <div class="skill"><h3>System design</h3><p>Breaking a project into inputs, processing, and outputs, and getting two microcontrollers to communicate over serial.</p></div>
+      <div class="skill"><h3>Servos &amp; PWM</h3><p>How servos are controlled with PWM signals, and how power and noise affect how smoothly they move.</p></div>
+      <div class="skill"><h3>Debugging</h3><p>Tracking a problem (the twitching) down to its cause, fixing it in software, and finding the hardware fix for what's left.</p></div>
+      <div class="skill"><h3>Soldering &amp; 3D printing</h3><p>Two hands-on fabrication skills I learned for the first time on this project.</p></div>
+    </div>
+    <p style="margin-top:1.2rem">The biggest lesson was the value of learning each part on its own first. Because I understood every sensor and how to run it in C++ before combining them, putting the full system together never felt overwhelming.</p>
+
+    <h2>The Outcome &amp; Final Thoughts</h2>
+    <p>I ended the semester with a working, motion-controlled robot arm. I started with almost no hands-on electronics experience and built a two-microcontroller system that turns how you move your hand into real-world motion. That's the same feeling of real-time, physical control that made the Wii special to me in the first place.</p>
+    <p>This project didn't change my plans for my ECE threads. Robotics is definitely cool, and I loved building something that moves, but I'm still most excited about Electronic Devices and Bioengineering. What I'm taking away is the hands-on confidence to build real hardware, which carries over to whatever I design next.</p>
+    <p>I plan to keep going with this project. My next improvements:</p>
+    <ul>
+      <li><strong>Smoother motion:</strong> add capacitors at the servos to clean up the supply voltage and remove the remaining jitter.</li>
+      <li><strong>Full 360&deg; rotation:</strong> print the base and add the rotation servo so the arm can look all the way around.</li>
+      <li><strong>Go wireless:</strong> right now the remote is wired to the arm because the ESP32 connects to the Arduino by wire. With a second ESP32 on the arm, the two boards could talk wirelessly, so the remote would work like a real Wii remote.</li>
+    </ul>
+    <p>Long term, this is a first step toward my bigger goal of bringing back what made the Wii great: technology that gets people up, moving, and having fun together.</p>
 
     <p style="margin-top:2.4rem"><a class="btn navy" href="index.html#projects">&larr; Back to all projects</a></p>
   </div>
