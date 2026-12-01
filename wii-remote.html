@@ -101,11 +101,21 @@
 
     <p><strong>Step 3: Print and assemble the arm.</strong> I found a robot arm model on Bambu Lab's model library that looked really cool. It has two bending joints driven by 180&deg; servos, a 360&deg; servo in the base so it can look all the way around, and a fourth servo for the grabber. I 3D printed and assembled it, and soldered the connections the build needed.</p>
 
+    <figure class="photo" style="margin:1.6rem 0;max-width:460px">
+      <img src="images/robot-arm-model.jpg" alt="Assembled version of the 3D-printed robot arm model, with two servo-driven joints, a gear-driven grabber, and a round base">
+      <figcaption style="padding:0 14px 12px">The robot arm model I printed, fully assembled with its 360&deg; base. (Reference image from the model page, not my photo.)</figcaption>
+    </figure>
+
     <p><strong>Step 4: Wire and program both boards.</strong> The inputs connect to an ESP32, which is the main processor (basically a more powerful Arduino). The ESP32 sends the servo angles over a serial connection to a separate Arduino board that controls all the servos in the arm. I wrote and uploaded the code to both boards, and on the first full test the arm moved with the remote.</p>
 
     <figure class="photo" style="margin:1.6rem 0">
+      <img src="images/robot-arm-build.jpg" alt="My working build: a light-blue 3D-printed robot arm with servos, wired to a breadboard holding the ESP32 and accelerometer, and an Arduino Uno">
+      <figcaption style="padding:0 14px 12px">My working build. From left: the 3D-printed arm and its servos, the breadboard with the ESP32 and accelerometer, and the Arduino Uno that drives the servos. Photo by me.</figcaption>
+    </figure>
+
+    <figure class="photo" style="margin:1.6rem 0">
       <img src="images/esp32-and-pcb.jpg" alt="ESP32 breadboard prototype with push buttons and a display beside a manufactured green PCB">
-      <figcaption style="padding:0 14px 12px">My ESP32 breadboard setup, where I practiced before the final build. Photo by me.</figcaption>
+      <figcaption style="padding:0 14px 12px">The ESP32 breadboard I practiced on while learning the board, before the final build. Photo by me.</figcaption>
     </figure>
 
     <h2>Successes and Failures</h2>
